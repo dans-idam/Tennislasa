@@ -25,6 +25,8 @@ Gunakan Node.js 24 atau lebih baru. Tanpa konfigurasi Supabase, mode lokal menyi
 
 Untuk menghubungkan Supabase, isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` berdasarkan proyek Supabase. Skema dan Row Level Security ada di `supabase/migrations/`. Di Vercel, tambahkan kedua variabel sebagai environment variables untuk Production, Preview, dan Development. Dengan konfigurasi ini, aplikasi meminta pengguna masuk atau membuat akun Supabase; tiap akun hanya dapat mengakses data miliknya. Gunakan akun yang sama di perangkat yang ingin disinkronkan.
 
+Untuk konfirmasi email Supabase, tambahkan `https://tennislasa.vercel.app/**` ke Authentication → URL Configuration → Redirect URLs. `Site URL` dapat diisi `https://tennislasa.vercel.app`. Jika memakai alias domain Vercel lain, ganti URL tersebut sesuai alamat aktif.
+
 Data pada SQLite lokal tidak otomatis disalin ke Supabase. Database dan environment file tetap diabaikan Git; jangan memasukkan `service_role` key ke aplikasi browser.
 
 Data localStorage lama otomatis dimigrasikan saat browser yang menyimpannya membuka aplikasi dalam mode lokal. Database, jurnal SQLite, dan cadangan berada di direktori `data/` yang diabaikan Git dan tidak disajikan oleh Vite.
