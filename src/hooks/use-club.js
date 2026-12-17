@@ -69,6 +69,7 @@ export function useClub(editing, notify) {
 
   const signIn=useCallback(async(email,password)=>{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;},[]);
   const signUp=useCallback(async(email,password)=>{const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});if(error)throw error;return {confirmationRequired:!data.session};},[]);
+  const changePassword=useCallback(async(password)=>{const {error}=await supabase.auth.updateUser({password});if(error)throw error;},[]);
   const signOut=useCallback(async()=>{const {error}=await supabase.auth.signOut();if(error)throw error;},[]);
   const mutate=useCallback(async(fn,message)=>{
     if(busy.current||!loaded.current)return false;
@@ -90,5 +91,5 @@ export function useClub(editing, notify) {
       if(!error.status)setOffline(true);throw error;
     }finally{busy.current=false;setSaving(false);}
   },[accept,cloud,notify]);
-  return {state:snapshot.state,ready,authReady,user,cloud,offline,saving,mutate,signIn,signUp,signOut};
+  return {state:snapshot.state,ready,authReady,user,cloud,offline,saving,mutate,signIn,signUp,changePassword,signOut};
 }

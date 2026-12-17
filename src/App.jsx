@@ -12,6 +12,7 @@ import { Alert,AlertDescription } from '@/components/ui/alert';
 import { Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription } from '@/components/ui/dialog';
 import { Picker,PlayerForm,SessionForm,ParticipantForm,PaymentForm,CompleteSessionForm,DeleteForm } from '@/components/forms';
 import { AuthScreen } from '@/components/auth-screen';
+import { SettingsPanel } from '@/components/settings';
 import { useClub } from '@/hooks/use-club';
 import { today,totals,rankings } from '@/model';
 import { frequencyLabels } from '@/recurrence';
@@ -31,7 +32,7 @@ export default function App(){
   const noticeTimer=useRef();
   const notify=useCallback(text=>{setNotice(text);clearTimeout(noticeTimer.current);noticeTimer.current=setTimeout(()=>setNotice(''),4500);},[]);
   useEffect(()=>()=>clearTimeout(noticeTimer.current),[]);
-  const {state,ready,authReady,user,cloud,offline,saving,mutate,signIn,signUp,signOut}=useClub(Boolean(modal),notify);
+  const {state,ready,authReady,user,cloud,offline,saving,mutate,signIn,signUp,changePassword,signOut}=useClub(Boolean(modal),notify);
   useEffect(()=>{document.title=`${pages.find(p=>p[0]===page)[1]} · Tennislasa`;},[page]);
   const save=async(fn,message,after)=>{try{if(await mutate(fn,message)){after?.();setModal(null);}}catch(error){if(error.status===409){setModal(null);notify(error.message);}throw error;}};
   const direct=async(fn,message)=>{try{await mutate(fn,message);}catch(error){notify(error.message);}};
@@ -49,7 +50,7 @@ export default function App(){
     {page==='dashboard'&&<Dashboard state={state} date={date} setDate={setDate} newSession={newSession} setPage={setPage} setModal={setModal} mutate={direct} saving={saving}/>}
     {page==='schedule'&&<Schedules state={state} month={month} setMonth={setMonth} newSession={newSession} openSession={openSession} setModal={setModal}/>}
     {page==='players'&&<Players state={state} setModal={setModal}/>}
-    {page==='settings'&&<><Heading title="Pengaturan"/><Card className="min-h-[340px] shadow-none"/></>}
+    {page==='settings'&&<SettingsPanel cloud={cloud} user={user} changePassword={changePassword} notify={notify}/>}
     <footer className="mt-9 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground"><span>© {today().slice(0,4)} Tennislasa. Setiap rally berarti.</span><span>{cloud?'Supabase · Zona waktu WIB':'Database lokal · Zona waktu WIB'}</span></footer></main></div>
     <Dialog open={Boolean(modal)} onOpenChange={open=>{if(!open&&!saving)setModal(null);}}><DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto" onInteractOutside={e=>{if(saving)e.preventDefault();}} onEscapeKeyDown={e=>{if(saving)e.preventDefault();}}><DialogHeader><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>{modal&&<ModalForm key={`${modal.type}-${modal.session?.id||modal.player?.id||modal.participant?.id||'new'}`} target={modal} state={state} saving={saving} save={save} onCancel={()=>setModal(null)} onDate={value=>{setDate(value);setMonth(value.slice(0,7));}}/>}</DialogContent></Dialog>
     <div role="status" aria-live="polite" className={cn('fixed bottom-6 left-1/2 z-[100] -translate-x-1/2 max-w-[90vw] rounded-xl bg-primary px-5 py-3 text-sm text-primary-foreground shadow-lg',!notice&&'sr-only')}>{notice}</div>
