@@ -46,8 +46,8 @@ export function useClub(editing, notify) {
       const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{window.setTimeout(()=>syncSession(session),0);});
       supabase.auth.getSession().then(({data,error})=>{if(disposed)return;if(error){setAuthReady(true);setOffline(true);return;}syncSession(data.session);}).catch(()=>{if(!disposed){setAuthReady(true);setOffline(true);}});
       const onFocus=()=>{if(userRef.current)loadCloud(userRef.current);};
-      const timer=setInterval(onFocus,10000);window.addEventListener('focus',onFocus);
-      return()=>{disposed=true;clearInterval(timer);window.removeEventListener('focus',onFocus);subscription.unsubscribe();};
+      window.addEventListener('focus',onFocus);
+      return()=>{disposed=true;window.removeEventListener('focus',onFocus);subscription.unsubscribe();};
     }
     let localDisposed=false,localReading=false;
     async function refreshLocal(){
@@ -63,8 +63,8 @@ export function useClub(editing, notify) {
         if(!localDisposed&&!busy.current&&!editingRef.current&&version===generation.current){accept(data);loaded.current=true;setReady(true);}
       }catch{if(!localDisposed)setOffline(true);}finally{localReading=false;}
     }
-    refreshLocal();const timer=setInterval(refreshLocal,3000);window.addEventListener('focus',refreshLocal);
-    return()=>{localDisposed=true;clearInterval(timer);window.removeEventListener('focus',refreshLocal);};
+    refreshLocal();window.addEventListener('focus',refreshLocal);
+    return()=>{localDisposed=true;window.removeEventListener('focus',refreshLocal);};
   },[accept,cloud]);
 
   const signIn=useCallback(async(email,password)=>{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;},[]);
