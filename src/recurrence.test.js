@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {recurrenceDates,createSessions} from './recurrence.js';
+const rule=(frequency,until,extra={})=>({frequency,until,interval:1,...extra});
+test('weekly Sunday recurrence through year end includes final date',()=>{assert.deepEqual(recurrenceDates('2026-12-17',rule('weekly','2026-12-31',{weekdays:[0]})),['2026-12-20','2026-12-27']);});
+test('weekly interval is Monday anchored and supports multiple weekdays',()=>{assert.deepEqual(recurrenceDates('2026-12-17',rule('weekly','2027-01-03',{weekdays:[0,4],interval:2})),['2026-12-17','2026-12-20','2026-12-31','2027-01-03']);});
+test('daily intervals cross year boundary',()=>{assert.deepEqual(recurrenceDates('2026-12-30',rule('daily','2027-01-03',{interval:2})),['2026-12-30','2027-01-01','2027-01-03']);});
+test('monthly clamps without drifting from original day',()=>{assert.deepEqual(recurrenceDates('2027-01-31',rule('monthly','2027-04-30')),['2027-01-31','2027-02-28','2027-03-31','2027-04-30']);});
+test('yearly preserves leap day anchor',()=>{assert.deepEqual(recurrenceDates('2024-02-29',rule('yearly','2028-02-29')),['2024-02-29','2025-02-28','2026-02-28','2027-02-28','2028-02-29']);});
+test('invalid input, empty weekdays, and excessive generation are rejected',()=>{assert.throws(()=>recurrenceDates('2026-02-30'),/Tanggal/);assert.throws(()=>recurrenceDates('2026-12-17',rule('weekly','2026-12-31',{weekdays:[]})),/hari/);assert.throws(()=>recurrenceDates('2026-12-17',rule('daily','2026-12-16')),/akhir/);assert.throws(()=>recurrenceDates('2026-01-01',rule('daily','2030-01-01')),/1.000/);});
+test('generated sessions have unique IDs and independent participant arrays',()=>{const sessions=createSessions({date:'2026-12-17',title:'Test'},rule('daily','2026-12-18'));assert.equal(sessions.length,2);assert.equal(sessions[0].seriesId,sessions[1].seriesId);assert.notEqual(sessions[0].id,sessions[1].id);sessions[0].participants.push({id:'a'});assert.equal(sessions[1].participants.length,0);});

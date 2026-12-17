@@ -1,0 +1,6 @@
+export const STORAGE_KEY='tennislasa.v1';
+export const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+export const emptyState=()=>({players:[],sessions:[]});
+export function totals(state,day){const rows=state.sessions.flatMap(s=>s.participants).filter(p=>p.paid&&p.paidAt);return {month:rows.filter(p=>p.paidAt.slice(0,7)===day.slice(0,7)).reduce((n,p)=>n+p.amount,0),year:rows.filter(p=>p.paidAt.slice(0,4)===day.slice(0,4)).reduce((n,p)=>n+p.amount,0)};}
+export function rankings(state){return state.players.filter(p=>!p.deleted).map(p=>({...p,attendance:state.sessions.reduce((n,s)=>n+s.participants.filter(q=>q.playerId===p.id&&q.attended).length,0)})).sort((a,b)=>b.attendance-a.attendance||a.name.localeCompare(b.name));}
+export function addParticipant(session,player){if(session.participants.some(p=>p.playerId===player.id))throw new Error('Pemain sudah ada dalam jadwal ini.');if(session.participants.length>=session.capacity)throw new Error('Semua slot pemain sudah terisi.');session.participants.push({id:crypto.randomUUID(),playerId:player.id,name:player.name,amount:session.fee,paid:false,paidAt:null,attended:false});}

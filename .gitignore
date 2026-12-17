@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.sites-runtime/
+
+# Private local database and migration backups
+data/
+
+.vercel/
+preview.png

@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {totals,rankings,addParticipant} from './model.js';
+test('income uses payment dates, excludes unpaid, and distinguishes month/year',()=>{const state={sessions:[{date:'2025-12-31',participants:[{paid:true,paidAt:'2026-12-17',amount:50000},{paid:true,paidAt:'2026-11-30',amount:25000},{paid:false,paidAt:null,amount:80000},{paid:true,paidAt:'2025-12-17',amount:100000}]}]};assert.deepEqual(totals(state,'2026-12-17'),{month:50000,year:75000});});
+test('rankings count attendance, not registrations, and exclude deleted players',()=>{const state={players:[{id:'a',name:'A'},{id:'b',name:'B'},{id:'c',name:'C',deleted:true}],sessions:[{participants:[{playerId:'a',attended:false},{playerId:'b',attended:true},{playerId:'c',attended:true}]}]};assert.deepEqual(rankings(state).map(p=>[p.id,p.attendance]),[['b',1],['a',0]]);});
+test('participant slot rejects duplicate and capacity overflow',()=>{const s={fee:50000,capacity:1,participants:[]};addParticipant(s,{id:'a',name:'A'});assert.equal(s.participants[0].amount,50000);assert.throws(()=>addParticipant(s,{id:'a',name:'A'}),/sudah ada/);assert.throws(()=>addParticipant(s,{id:'b',name:'B'}),/terisi/);});
