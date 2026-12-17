@@ -21,13 +21,17 @@ Build produksi: `npm run build`. Pengujian model: `node --test src/model.test.js
 - CRUD dan pencarian pemain. Penghapusan pemain mempertahankan riwayat sesi dan pembayaran.
 - Pengaturan kosong sesuai spesifikasi.
 
-Data utama disimpan di SQLite pada `data/tennislasa.sqlite`, dibaca lewat API lokal pada server Vite. Gunakan Node.js 24 atau lebih baru. Server hanya mendengarkan komputer ini di `http://127.0.0.1:5173/` (port tetap). Safari, Chrome, dan browser Codex memakai database yang sama. Server harus tetap berjalan; mulai ulang dengan `npm run dev` dari folder proyek.
+Gunakan Node.js 24 atau lebih baru. Tanpa konfigurasi Supabase, mode lokal menyimpan data di SQLite pada `data/tennislasa.sqlite` melalui server Vite di `http://127.0.0.1:5173/`. Safari, Chrome, dan browser lain di komputer yang sama memakai database yang sama. Server harus tetap berjalan.
 
-Data localStorage lama otomatis dimigrasikan saat browser yang menyimpannya membuka aplikasi. Salinan lama tetap berada di browser dan payload impor dicadangkan di tabel `browser_imports`. Impor berulang tidak menggandakan data; data server yang sudah ada tidak ditimpa. Database, jurnal SQLite, dan cadangan berada di direktori `data/` yang diabaikan Git dan tidak disajikan oleh Vite.
+Untuk menghubungkan Supabase, isi `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY` berdasarkan proyek Supabase. Skema dan Row Level Security ada di `supabase/migrations/`. Di Vercel, tambahkan kedua variabel sebagai environment variables untuk Production, Preview, dan Development. Dengan konfigurasi ini, aplikasi meminta pengguna masuk atau membuat akun Supabase; tiap akun hanya dapat mengakses data miliknya. Gunakan akun yang sama di perangkat yang ingin disinkronkan.
+
+Data pada SQLite lokal tidak otomatis disalin ke Supabase. Database dan environment file tetap diabaikan Git; jangan memasukkan `service_role` key ke aplikasi browser.
+
+Data localStorage lama otomatis dimigrasikan saat browser yang menyimpannya membuka aplikasi dalam mode lokal. Database, jurnal SQLite, dan cadangan berada di direktori `data/` yang diabaikan Git dan tidak disajikan oleh Vite.
 
 Pembaruan menggunakan nomor revisi untuk mencegah perubahan dari browser lama menimpa data terbaru. Halaman mengecek perubahan setiap 3 detik saat tidak sedang mengisi formulir. Bila konflik terjadi, buka kembali formulir dari data terbaru. Tidak ada sinkronisasi internet atau publikasi otomatis.
 
-Untuk mencadangkan, hentikan server lalu salin seluruh folder `data/`. Menghapus data browser tidak menghapus database. `npm run build` hanya membuat frontend; hasil `dist/` membutuhkan API lokal ini dan tidak dapat berdiri sendiri di hosting statis. Zona waktu hari berjalan: Asia/Jakarta.
+Untuk mencadangkan mode lokal, hentikan server lalu salin seluruh folder `data/`. Pada mode Supabase, data tersimpan di cloud dan bisa dipakai lintas perangkat setelah masuk ke akun yang sama. Zona waktu hari berjalan: Asia/Jakarta.
 
 Pengujian lengkap: `node --test src/model.test.js server/database.test.js`.
 

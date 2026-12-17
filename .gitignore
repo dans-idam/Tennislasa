@@ -7,3 +7,6 @@ data/
 
 .vercel/
 preview.png
+.env
+.env.*
+!.env.example
