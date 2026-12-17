@@ -23,7 +23,7 @@ export function useClub(editing, notify) {
     const clearUser=()=>{userRef.current=null;setUser(null);loaded.current=false;current.current={state:emptyState(),revision:0};setSnapshot(current.current);setReady(true);};
     async function loadCloud(activeUser){
       if(reading||busy.current||editingRef.current||!activeUser)return;
-      reading=true;setReady(false);setOffline(false);
+      reading=true;if(!loaded.current)setReady(false);setOffline(false);
       try{
         let {data,error}=await supabase.from('tennislasa_state').select('data,revision').eq('user_id',activeUser.id).maybeSingle();
         if(error)throw error;
